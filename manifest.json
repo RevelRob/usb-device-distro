@@ -1,23 +1,23 @@
 {
-  "version": "2.8.5",
-  "tag": "v2.8.5",
-  "published_at": "2026-12-22T19:38:22Z",
-  "release_notes": "### Added\n- **Board-Specific Web UI Titles**:\n  - Header title and browser tab title now automatically show **`ESP32-S2 Jiggler`** on the ESP32-S2 and **`T-Dongle-S3 Jiggler`** on the LilyGO T-Dongle-S3 (`boardName` exposed via `/api/settings`).\n- **Per-Target LED Settings & Off Mode**:\n  - Each target (USB and Bluetooth #1\u2013#3 on S3) now stores its own LED mode (`Off`, `On (Screen Backlight)`, `Blink Colour`, `Solid Colour` on S3; `Off`, `Solid`, `Blink` on S2), colour, duration, and blink speed\u2014and saves them cleanly across reboots.\n- **Display Backlight Auto-Off Timeout (LilyGO T-Dongle-S3)**:\n  - Restored the **Backlight Auto-Off Timeout** setting (`Never`, `15s`, `30s`, `1m`, `2m`, `5m`, `10m`) in **Device \u2192 Onboard Display**, persisted in config/NVS and woken automatically by Button 0, web display controls, or error alerts.\n- **Live Reboot Countdown & Reconnect Indicator**:\n  - Added a centered reboot modal with spinner, progress bar, countdown, and automatic reload when the device comes back online (detected via a per-boot `bootId` in `/api/status`) for settings reboots, Reboot Device, Factory Reset, GitHub OTA, and local `.bin` uploads.\n\n### Fixed\n- **Save Settings Reliability & Polling Races**:\n  - Flushed pending `shouldSaveConfig` writes right before `ESP.restart()` on hostname/BLE/MQTT changes (outside OTA), cleared `shouldSaveConfig` before writing, made save/reboot flags `volatile`, expanded config JSON buffers (`8192` B on S2 / `10240` B on S3), added `Cache-Control: no-store` headers and OTA guards, moved `/api/display` saves out of async callbacks into `loop()`, added `novalidate` with explicit cross-tab validation, prevented 2-second `/api/status` polls from overwriting edited target fields, stripped redundant fields from save payloads, preserved `ledDuration = 0`, and added one automatic retry on transient network drops.\n- **LilyGO T-Dongle-S3 LED Modes Truncated & Not Persisting**:\n  - Fixed `ledMode` buffer size from `char[8]` (which silently truncated `blink_color`/`solid_color` to `blink_c`/`solid_c`) to `char[16]` with legacy value normalization, added 1 \u00b5s clock hold delays for reliable APA102 RGB LED signaling on GPIO 39/40, and stopped active LED state cleanly when switching targets.\n  - Also restored missing `randomizeEnd` on target serialization in `GET /api/settings`.\n\n---",
+  "version": "2.8.6",
+  "tag": "v2.8.6",
+  "published_at": "2026-12-22T20:47:33Z",
+  "release_notes": "### Fixed\n- **ESP32-S2 `Check for Updates` Failures & Watchdog Reboots (`TASK_WDT`)**:\n  - The Web UI now fetches `manifest.json` directly from GitHub in the browser first (via the latest release tag and `raw.githubusercontent.com`, falling back to `main/manifest.json`), using **zero RAM and zero CPU** on the ESP32-S2 and avoiding watchdog resets. Falls back to `/api/ota/check` automatically if the browser is offline.\n  - Hardened the `/api/ota/check` device fallback to prefer single-hop `raw.githubusercontent.com` first on ESP32-S2, yield between redirect hops so the watchdog is always fed, and report real TLS error strings plus free/largest contiguous heap.\n- **ESP32-S2 Headless Max-RAM Clean-Boot OTA (`SSL - Memory allocation failed`)**:\n  - Checked NVS for staged OTA jobs **before** mounting `LittleFS` or loading `config.json`, skipped starting the temporary web server on ESP32-S2 during clean-boot flashing (keeping it on the S3), and trimmed the S2 `async_tcp` stack from 16 KB to 8 KB (`CONFIG_ASYNC_TCP_STACK_SIZE=8192`) for extra internal RAM headroom.\n  - Added rapid onboard LED blinking on the S2 while downloading/flashing, a `stagedNoWeb` response flag so the browser smoothly shows the clean-memory update countdown and auto-reloads when done, and `max` contiguous heap reporting in `/logs` and OTA error messages.\n  - Ensured `LittleFS` is mounted before flushing error logs or clearing `/config.json` on clean-boot factory resets.\n\n---",
   "targets": {
     "esp32-s2": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.6/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.6/littlefs-esp32-s2.bin"
     },
     "esp32-s2-saola-1": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.6/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.6/littlefs-esp32-s2.bin"
     },
     "lilygo-t-dongle-s3": {
       "board_name": "LilyGO T-Dongle-S3",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/firmware-t-dongle-s3.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/littlefs-t-dongle-s3.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.6/firmware-t-dongle-s3.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.6/littlefs-t-dongle-s3.bin"
     }
   }
 }
