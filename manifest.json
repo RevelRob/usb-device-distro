@@ -1,23 +1,23 @@
 {
-  "version": "2.8.1",
-  "tag": "v2.8.1",
-  "published_at": "2026-12-22T15:54:20Z",
-  "release_notes": "### Fixed\n- **Boot Crash / Stack Overflow in `v2.8.0`**:\n  - Removed direct logging calls inside `usbEventCallback()` (the `arduino_usb_events` task only has a 2048-byte stack, so calling `vsnprintf`/`localtime_r` during USB mount caused an immediate stack overflow reboot loop). USB events now set volatile flags and log safely from `loop()`.\n  - Deferred `onSubscribe` logging out of the NimBLE host callback task into `updateBlePairing()`.\n  - Guarded NimBLE hook installation and initial stealth advertising in `updateBlePairing()` until `bleKeyboard->inputMouse->getHandle() != 0` so `hid->startServices()` always completes first.\n  - Reduced stack usage in `log_manager.cpp` (`flushLogToFlash()` writes one line at a time instead of buffering 1 KB on stack) and guarded `/api/logs` JSON memory allocation (capped to newest 2 KB of `/error.log` in JSON; full file remains at `/logs`).\n\n---",
+  "version": "2.8.2",
+  "tag": "v2.8.2",
+  "published_at": "2026-12-22T16:12:50Z",
+  "release_notes": "### Fixed\n- **ESP32-S2 Web OTA Reliability & Memory Fixes**:\n  - Fixed a signed-to-unsigned wrap bug in `otaTask()` where `stream->available()` returning `-1` on a TLS disconnect was cast to `size_t` (~4 GB), causing read/flash failures. Now checks `int available = stream->available();` and reads decrypted blocks with `stream->read()`.\n  - Freed TLS memory (~45 KB) before allocating JSON documents in `/api/ota/check`, added OOM guards, and reduced ESP32-S2 RAM pressure during OTA by trimming `LOG_RING_SIZE` to 48 entries on S2, disabling Wi-Fi modem sleep, disconnecting MQTT, temporarily stopping mDNS on S2, lowering `otaTask` stack/priority (`10240` B, priority `1`), and polling progress every 2 seconds instead of 1 second.\n  - Added one automatic retry per redirect hop on transient negative HTTP/TLS errors, captured exact mbedTLS error strings + free heap into the OTA progress text and diagnostic log, and switched redirect lookup to `http->getLocation()` with header fallback.\n  - Hardened manual `.bin` upload (`/api/ota/upload`) to accept explicit file `size`, disable Wi-Fi modem sleep, capture the real `Update.errorString()` before `Update.abort()`, and log upload start/completion/error.\n\n---",
   "targets": {
     "esp32-s2": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/littlefs-esp32-s2.bin"
     },
     "esp32-s2-saola-1": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/littlefs-esp32-s2.bin"
     },
     "lilygo-t-dongle-s3": {
       "board_name": "LilyGO T-Dongle-S3",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/firmware-t-dongle-s3.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/littlefs-t-dongle-s3.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/firmware-t-dongle-s3.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/littlefs-t-dongle-s3.bin"
     }
   }
 }
