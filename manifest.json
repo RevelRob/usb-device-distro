@@ -1,23 +1,23 @@
 {
-  "version": "2.8.4",
-  "tag": "v2.8.4",
-  "published_at": "2026-12-22T16:55:09Z",
-  "release_notes": "### Added\n- **NVS Settings Backup Across Updates**:\n  - Settings (mDNS hostname, schedules, targets, Bluetooth names, MQTT, display, presets, and logging preferences) are now mirrored to ESP32 NVS (`jiggler_cfg`) alongside `/config.json` and automatically restored if a filesystem update replaces `/config.json`. Existing `v2.8.3` units auto-backfill NVS on first boot.\n- **Optional Factory Reset**:\n  - Added an unchecked **Factory reset settings after update (keeps Wi-Fi)** option to both GitHub OTA updates and Manual `.bin` Upload, plus a standalone **Factory Reset Settings** button in Device Control (`/api/factory-reset`).\n- **PWA Refresh & Safe-Area Polish**:\n  - Added a top-bar **\u21bb** refresh button and a touch **pull-to-refresh** gesture for installed Home Screen PWAs, plus `viewport-fit=cover` safe-area padding for notched phones.\n\n### Fixed\n- **ESP32-S3 Instant OTA Crash (`PANIC_CRASH`)**:\n  - Stopped calling `WiFi.setSleep(false)` on the LilyGO T-Dongle-S3 during OTA and local uploads (disabling Wi-Fi modem sleep conflicts with active NimBLE/BLE coexistence and triggers an immediate panic). Pinned `otaTask` to Core 1 on S3.\n- **ESP32-S2 OTA Memory Fragmentation (`SSL - Memory allocation failed`)**:\n  - Added **clean-boot staged OTA** (`ota_job` in NVS): S2 (and S3 automatically if contiguous heap drops below 45 KB) reboots briefly into a minimal updater before starting USB, BLE, WiFiManager, mDNS, or MQTT, freeing maximum contiguous RAM for the HTTPS download and flashing while keeping progress polling alive.\n  - Guarded `setupWiFi()` so non-portal boots never overwrite loaded mDNS/MQTT settings.\n  - Hardened Web UI OTA progress polling to handle clean-boot reboots and report unexpected resets clearly instead of hanging on `Idle (0%)`.\n- **Zero-Cache GitHub Update Checks**:\n  - Switched `/api/ota/check` to check `releases/latest/download/manifest.json` (`Cache-Control: no-cache`) first with a manual low-memory redirect loop, falling back to `raw.githubusercontent.com` only if needed\u2014eliminating the 5-minute CDN delay after new releases.\n\n---",
+  "version": "2.8.5",
+  "tag": "v2.8.5",
+  "published_at": "2026-12-22T19:38:22Z",
+  "release_notes": "### Added\n- **Board-Specific Web UI Titles**:\n  - Header title and browser tab title now automatically show **`ESP32-S2 Jiggler`** on the ESP32-S2 and **`T-Dongle-S3 Jiggler`** on the LilyGO T-Dongle-S3 (`boardName` exposed via `/api/settings`).\n- **Per-Target LED Settings & Off Mode**:\n  - Each target (USB and Bluetooth #1\u2013#3 on S3) now stores its own LED mode (`Off`, `On (Screen Backlight)`, `Blink Colour`, `Solid Colour` on S3; `Off`, `Solid`, `Blink` on S2), colour, duration, and blink speed\u2014and saves them cleanly across reboots.\n- **Display Backlight Auto-Off Timeout (LilyGO T-Dongle-S3)**:\n  - Restored the **Backlight Auto-Off Timeout** setting (`Never`, `15s`, `30s`, `1m`, `2m`, `5m`, `10m`) in **Device \u2192 Onboard Display**, persisted in config/NVS and woken automatically by Button 0, web display controls, or error alerts.\n- **Live Reboot Countdown & Reconnect Indicator**:\n  - Added a centered reboot modal with spinner, progress bar, countdown, and automatic reload when the device comes back online (detected via a per-boot `bootId` in `/api/status`) for settings reboots, Reboot Device, Factory Reset, GitHub OTA, and local `.bin` uploads.\n\n### Fixed\n- **Save Settings Reliability & Polling Races**:\n  - Flushed pending `shouldSaveConfig` writes right before `ESP.restart()` on hostname/BLE/MQTT changes (outside OTA), cleared `shouldSaveConfig` before writing, made save/reboot flags `volatile`, expanded config JSON buffers (`8192` B on S2 / `10240` B on S3), added `Cache-Control: no-store` headers and OTA guards, moved `/api/display` saves out of async callbacks into `loop()`, added `novalidate` with explicit cross-tab validation, prevented 2-second `/api/status` polls from overwriting edited target fields, stripped redundant fields from save payloads, preserved `ledDuration = 0`, and added one automatic retry on transient network drops.\n- **LilyGO T-Dongle-S3 LED Modes Truncated & Not Persisting**:\n  - Fixed `ledMode` buffer size from `char[8]` (which silently truncated `blink_color`/`solid_color` to `blink_c`/`solid_c`) to `char[16]` with legacy value normalization, added 1 \u00b5s clock hold delays for reliable APA102 RGB LED signaling on GPIO 39/40, and stopped active LED state cleanly when switching targets.\n  - Also restored missing `randomizeEnd` on target serialization in `GET /api/settings`.\n\n---",
   "targets": {
     "esp32-s2": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/littlefs-esp32-s2.bin"
     },
     "esp32-s2-saola-1": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/littlefs-esp32-s2.bin"
     },
     "lilygo-t-dongle-s3": {
       "board_name": "LilyGO T-Dongle-S3",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/firmware-t-dongle-s3.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/littlefs-t-dongle-s3.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/firmware-t-dongle-s3.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.5/littlefs-t-dongle-s3.bin"
     }
   }
 }
