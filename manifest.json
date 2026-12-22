@@ -1,23 +1,23 @@
 {
-  "version": "2.8.0",
-  "tag": "v2.8.0",
-  "published_at": "2026-12-22T15:10:26Z",
-  "release_notes": "### Added\n- **Diagnostic Logging System (`log_manager`)**:\n  - Added selectable logging modes (**Off**, **Errors Only**, **Normal**, **Verbose**) persisted in `config.json`.\n  - Uses a fixed 80-entry circular RAM buffer (zero memory leak) plus a size-capped 8 KB persistent flash error log (`/error.log`) with a 32 KB free-space safety guard so storage can never fill up.\n  - Added a **Diagnostic Logs** panel in the **Device** tab with auto-refresh, copy, download `.txt`, dismiss alert, and clear controls.\n  - Added remote endpoints at `/logs` (plain text, `?download=1` for file download) and `/api/logs` (JSON), plus `/api/logs/level`, `/api/logs/ack`, and `/api/logs/clear`.\n- **T-Dongle-S3 Screen Error Alert & Web Error Banner**:\n  - Wakes the T-Dongle-S3 screen with a high-contrast flashing red `!! ERROR (N) !!` overlay when errors occur (toggleable via **Wake Screen on Error**). Dismiss with physical **Button 0** or from the Web UI to restore the previous backlight state.\n  - Added a clickable red error-alert banner at the top of the Web UI on both boards.\n- **PWA Support & Board-Specific Logos**:\n  - Added dynamic board-aware `/manifest.json`, safe network-first service worker (`sw.js`, never caching `/api/*` or `/logs`), and Apple touch/favicon routes.\n  - Created two distinct icon sets: **ESP32-S2** (`icon-s2.svg`, `192`/`512` PNG) and **LilyGO T-Dongle-S3** (`icon-s3.svg`, `192`/`512` PNG).\n- **Remote Bluetooth Reset (`/api/ble/reconnect`)**:\n  - Added a **Reset Bluetooth Link** button in the **Device** tab for T-Dongle-S3 units to cycle stuck Bluetooth links without unplugging.\n\n### Fixed\n- **USB Suspend/Resume & Schedule Cutoff Recovery**:\n  - Hooked TinyUSB events (`ARDUINO_USB_STARTED/STOPPED/SUSPEND/RESUME`), enabled USB remote wakeup capability during active schedules, and added soft TinyUSB re-enumeration recovery if the HID endpoint stalls.\n  - Cleanly aborts/resets any active jiggle when a schedule window ends and resets jiggle timing smoothly when the schedule resumes.\n- **Bluetooth Post-Sleep Reconnect & Silent Drop Fixes**:\n  - Added a 10-second advertising watchdog and automatic re-advertising on disconnect.\n  - Verified live connection handles, encryption, and host HID notification subscriptions before sending reports; checks notify return codes and automatically cycles stalled links after 3 consecutive failures.\n- **Non-Blocking NTP Time Checks**:\n  - Switched `getLocalTime()` calls to non-blocking (`timeout = 0`) so NTP issues can never stall the main loop or web UI.\n\n---",
+  "version": "2.8.1",
+  "tag": "v2.8.1",
+  "published_at": "2026-12-22T15:54:20Z",
+  "release_notes": "### Fixed\n- **Boot Crash / Stack Overflow in `v2.8.0`**:\n  - Removed direct logging calls inside `usbEventCallback()` (the `arduino_usb_events` task only has a 2048-byte stack, so calling `vsnprintf`/`localtime_r` during USB mount caused an immediate stack overflow reboot loop). USB events now set volatile flags and log safely from `loop()`.\n  - Deferred `onSubscribe` logging out of the NimBLE host callback task into `updateBlePairing()`.\n  - Guarded NimBLE hook installation and initial stealth advertising in `updateBlePairing()` until `bleKeyboard->inputMouse->getHandle() != 0` so `hid->startServices()` always completes first.\n  - Reduced stack usage in `log_manager.cpp` (`flushLogToFlash()` writes one line at a time instead of buffering 1 KB on stack) and guarded `/api/logs` JSON memory allocation (capped to newest 2 KB of `/error.log` in JSON; full file remains at `/logs`).\n\n---",
   "targets": {
     "esp32-s2": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.0/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.0/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/littlefs-esp32-s2.bin"
     },
     "esp32-s2-saola-1": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.0/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.0/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/littlefs-esp32-s2.bin"
     },
     "lilygo-t-dongle-s3": {
       "board_name": "LilyGO T-Dongle-S3",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.0/firmware-t-dongle-s3.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.0/littlefs-t-dongle-s3.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/firmware-t-dongle-s3.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.1/littlefs-t-dongle-s3.bin"
     }
   }
 }
