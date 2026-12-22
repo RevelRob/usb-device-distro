@@ -1,23 +1,23 @@
 {
-  "version": "2.8.3",
-  "tag": "v2.8.3",
-  "published_at": "2026-12-22T16:31:44Z",
-  "release_notes": "### Fixed\n- **OTA Task Stack Overflow (`PANIC_CRASH`) on ESP32-S3**:\n  - Restored `otaTask` stack size from `10240` back to `16384` bytes (keeping priority `1` so AsyncTCP stays responsive) because mbedTLS + `HTTPClient` needs >10 KB stack during HTTPS handshake and redirect following.\n  - Added a `300 ms` startup delay inside `otaTask()` so the HTTP 200 response from `/api/ota/update` finishes sending cleanly to the browser before pausing MQTT/mDNS/Wi-Fi sleep.\n- **LittleFS Contention Guard During OTA**:\n  - Added `if (otaStatus.inProgress)` HTTP 503 guards to `/logs`, `/api/logs`, `/api/logs/clear`, `/api/logs/level`, `/api/settings`, and `/api/ota/check` so no web request touches `LittleFS` while a filesystem image is being flashed.\n  - Halved `/api/logs` JSON buffer size on ESP32-S2 (`6144` B vs `12288` B on S3) to keep extra heap free on the Device tab.\n- **Cache-Busted & Ultra-Low-Memory `/api/ota/check`**:\n  - Added `?t=<millis>` cache-buster to the GitHub raw `manifest.json` URL so new releases appear immediately without waiting for GitHub's 5-minute CDN cache.\n  - Used an ArduinoJson `filter` and freed `payload` and the parse `DynamicJsonDocument` before allocating the response JSON document so only one small JSON document lives on heap at a time.\n\n---",
+  "version": "2.8.4",
+  "tag": "v2.8.4",
+  "published_at": "2026-12-22T16:55:09Z",
+  "release_notes": "### Added\n- **NVS Settings Backup Across Updates**:\n  - Settings (mDNS hostname, schedules, targets, Bluetooth names, MQTT, display, presets, and logging preferences) are now mirrored to ESP32 NVS (`jiggler_cfg`) alongside `/config.json` and automatically restored if a filesystem update replaces `/config.json`. Existing `v2.8.3` units auto-backfill NVS on first boot.\n- **Optional Factory Reset**:\n  - Added an unchecked **Factory reset settings after update (keeps Wi-Fi)** option to both GitHub OTA updates and Manual `.bin` Upload, plus a standalone **Factory Reset Settings** button in Device Control (`/api/factory-reset`).\n- **PWA Refresh & Safe-Area Polish**:\n  - Added a top-bar **\u21bb** refresh button and a touch **pull-to-refresh** gesture for installed Home Screen PWAs, plus `viewport-fit=cover` safe-area padding for notched phones.\n\n### Fixed\n- **ESP32-S3 Instant OTA Crash (`PANIC_CRASH`)**:\n  - Stopped calling `WiFi.setSleep(false)` on the LilyGO T-Dongle-S3 during OTA and local uploads (disabling Wi-Fi modem sleep conflicts with active NimBLE/BLE coexistence and triggers an immediate panic). Pinned `otaTask` to Core 1 on S3.\n- **ESP32-S2 OTA Memory Fragmentation (`SSL - Memory allocation failed`)**:\n  - Added **clean-boot staged OTA** (`ota_job` in NVS): S2 (and S3 automatically if contiguous heap drops below 45 KB) reboots briefly into a minimal updater before starting USB, BLE, WiFiManager, mDNS, or MQTT, freeing maximum contiguous RAM for the HTTPS download and flashing while keeping progress polling alive.\n  - Guarded `setupWiFi()` so non-portal boots never overwrite loaded mDNS/MQTT settings.\n  - Hardened Web UI OTA progress polling to handle clean-boot reboots and report unexpected resets clearly instead of hanging on `Idle (0%)`.\n- **Zero-Cache GitHub Update Checks**:\n  - Switched `/api/ota/check` to check `releases/latest/download/manifest.json` (`Cache-Control: no-cache`) first with a manual low-memory redirect loop, falling back to `raw.githubusercontent.com` only if needed\u2014eliminating the 5-minute CDN delay after new releases.\n\n---",
   "targets": {
     "esp32-s2": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/littlefs-esp32-s2.bin"
     },
     "esp32-s2-saola-1": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/littlefs-esp32-s2.bin"
     },
     "lilygo-t-dongle-s3": {
       "board_name": "LilyGO T-Dongle-S3",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/firmware-t-dongle-s3.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/littlefs-t-dongle-s3.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/firmware-t-dongle-s3.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.4/littlefs-t-dongle-s3.bin"
     }
   }
 }
