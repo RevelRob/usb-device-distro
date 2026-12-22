@@ -1,23 +1,23 @@
 {
-  "version": "2.8.2",
-  "tag": "v2.8.2",
-  "published_at": "2026-12-22T16:12:50Z",
-  "release_notes": "### Fixed\n- **ESP32-S2 Web OTA Reliability & Memory Fixes**:\n  - Fixed a signed-to-unsigned wrap bug in `otaTask()` where `stream->available()` returning `-1` on a TLS disconnect was cast to `size_t` (~4 GB), causing read/flash failures. Now checks `int available = stream->available();` and reads decrypted blocks with `stream->read()`.\n  - Freed TLS memory (~45 KB) before allocating JSON documents in `/api/ota/check`, added OOM guards, and reduced ESP32-S2 RAM pressure during OTA by trimming `LOG_RING_SIZE` to 48 entries on S2, disabling Wi-Fi modem sleep, disconnecting MQTT, temporarily stopping mDNS on S2, lowering `otaTask` stack/priority (`10240` B, priority `1`), and polling progress every 2 seconds instead of 1 second.\n  - Added one automatic retry per redirect hop on transient negative HTTP/TLS errors, captured exact mbedTLS error strings + free heap into the OTA progress text and diagnostic log, and switched redirect lookup to `http->getLocation()` with header fallback.\n  - Hardened manual `.bin` upload (`/api/ota/upload`) to accept explicit file `size`, disable Wi-Fi modem sleep, capture the real `Update.errorString()` before `Update.abort()`, and log upload start/completion/error.\n\n---",
+  "version": "2.8.3",
+  "tag": "v2.8.3",
+  "published_at": "2026-12-22T16:31:44Z",
+  "release_notes": "### Fixed\n- **OTA Task Stack Overflow (`PANIC_CRASH`) on ESP32-S3**:\n  - Restored `otaTask` stack size from `10240` back to `16384` bytes (keeping priority `1` so AsyncTCP stays responsive) because mbedTLS + `HTTPClient` needs >10 KB stack during HTTPS handshake and redirect following.\n  - Added a `300 ms` startup delay inside `otaTask()` so the HTTP 200 response from `/api/ota/update` finishes sending cleanly to the browser before pausing MQTT/mDNS/Wi-Fi sleep.\n- **LittleFS Contention Guard During OTA**:\n  - Added `if (otaStatus.inProgress)` HTTP 503 guards to `/logs`, `/api/logs`, `/api/logs/clear`, `/api/logs/level`, `/api/settings`, and `/api/ota/check` so no web request touches `LittleFS` while a filesystem image is being flashed.\n  - Halved `/api/logs` JSON buffer size on ESP32-S2 (`6144` B vs `12288` B on S3) to keep extra heap free on the Device tab.\n- **Cache-Busted & Ultra-Low-Memory `/api/ota/check`**:\n  - Added `?t=<millis>` cache-buster to the GitHub raw `manifest.json` URL so new releases appear immediately without waiting for GitHub's 5-minute CDN cache.\n  - Used an ArduinoJson `filter` and freed `payload` and the parse `DynamicJsonDocument` before allocating the response JSON document so only one small JSON document lives on heap at a time.\n\n---",
   "targets": {
     "esp32-s2": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/littlefs-esp32-s2.bin"
     },
     "esp32-s2-saola-1": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/littlefs-esp32-s2.bin"
     },
     "lilygo-t-dongle-s3": {
       "board_name": "LilyGO T-Dongle-S3",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/firmware-t-dongle-s3.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.2/littlefs-t-dongle-s3.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/firmware-t-dongle-s3.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.3/littlefs-t-dongle-s3.bin"
     }
   }
 }
