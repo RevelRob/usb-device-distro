@@ -1,23 +1,23 @@
 {
-  "version": "2.8.10",
-  "tag": "v2.8.10",
-  "published_at": "2026-12-22T22:55:33Z",
-  "release_notes": "### Fixed\n- **Bluetooth #2 & #3 Settings Reverting After Filesystem Updates (LilyGO T-Dongle-S3)**:\n  - Replaced the oversized ~3.8 KB monolithic `jiggler_cfg/cfg` NVS blob with compact per-target split keys (`core` + `t0`..`t3`) so updates fit comfortably in the 20 KB NVS partition without copy-on-write failures.\n  - Skipped writing unchanged blobs, removed the old key before retrying when tight on space, logged any NVS write failures (`SYS`), auto-migrated live `/config.json` on first boot (deleting the legacy `cfg` blob), and forced an NVS backup right before every filesystem OTA flash (Wi-Fi OTA, staged clean-boot OTA, and manual `.bin` upload).\n\n---",
+  "version": "2.8.11",
+  "tag": "v2.8.11",
+  "published_at": "2026-12-23T00:42:47Z",
+  "release_notes": "Release v2.8.11 update.",
   "targets": {
     "esp32-s2": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.10/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.10/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.11/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.11/littlefs-esp32-s2.bin"
     },
     "esp32-s2-saola-1": {
       "board_name": "ESP32-S2 (Lolin S2 Mini / Saola)",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.10/firmware-esp32-s2.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.10/littlefs-esp32-s2.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.11/firmware-esp32-s2.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.11/littlefs-esp32-s2.bin"
     },
     "lilygo-t-dongle-s3": {
       "board_name": "LilyGO T-Dongle-S3",
-      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.10/firmware-t-dongle-s3.bin",
-      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.10/littlefs-t-dongle-s3.bin"
+      "firmware_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.11/firmware-t-dongle-s3.bin",
+      "filesystem_url": "https://github.com/RevelRob/usb-device-distro/releases/download/v2.8.11/littlefs-t-dongle-s3.bin"
     }
   }
 }
